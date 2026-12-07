@@ -135,7 +135,7 @@ urlPrefix:https://www.rfc-editor.org/rfc/rfc6454;type:dfn;spec:RFC6454
 
 <pre class=link-defaults>
 spec:dom; type:dfn; text:element
-spec:dom; type:dfn; text:event;
+spec:dom; type:dfn; text:event
 spec:infra; type:dfn; text:implementation-defined
 spec:infra; type:dfn; text:success
 </pre>
@@ -2105,9 +2105,10 @@ otherwise, it is unset.
 
 <p class=note>The <a>use-CORS-preflight flag</a> being set is one of several conditions that results
 in a <a>CORS-preflight request</a>. The <a>use-CORS-preflight flag</a> is set if one or more event
-listeners are registered on an {{XMLHttpRequestUpload}} object, if a {{ReadableStream}} object is
-used in a request, or if a {{FetchInit/requestMonitor}} is passed to
-{{WindowOrWorkerGlobalScope/fetch()}}.
+listeners are registered on an {{XMLHttpRequestUpload}} object when an asynchronous request with a
+body is sent, if a {{ReadableStream}} object is used in a request, or if a
+{{FetchInit/requestMonitor}} is passed to {{WindowOrWorkerGlobalScope/fetch()}} for a request with a
+body.
 
 <p>A <a for=/>request</a> has an associated
 <dfn export for=request id=concept-request-credentials-mode>credentials mode</dfn>,
@@ -9727,24 +9728,41 @@ method steps are:
 
  <li><p>Let <var>requestMonitor</var> be null.
 
+ <li><p>Let <var>requestUploadComplete</var> be false.
+
  <li>
   <p>If <var>init</var>["{{FetchInit/requestMonitor}}"] <a for=map>exists</a>, then:
 
   <ol>
-   <li><p>If <var>request</var>'s <a for=request>mode</a> is neither "<code>same-origin</code>" nor
-   "<code>cors</code>", then <a for=/>reject</a> <var>p</var> with a {{TypeError}} and return
-   <var>p</var>.
+   <li>
+    <p>If <var>request</var>'s <a for=request>body</a> is non-null, then:
 
-   <li><p>Set <var>request</var>'s <a for=request>use-CORS-preflight flag</a>.
+    <ol>
+     <li><p>If <var>request</var>'s <a for=request>mode</a> is neither "<code>same-origin</code>" nor
+     "<code>cors</code>", then <a for=/>reject</a> <var>p</var> with a {{TypeError}} and return
+     <var>p</var>.
+
+     <li><p>Set <var>request</var>'s <a for=request>use-CORS-preflight flag</a>.
+    </ol>
 
    <li><p>Let <var>monitorCallback</var> be <var>init</var>["{{FetchInit/requestMonitor}}"].
 
    <li><p>Set <var>requestMonitor</var> to the result of <a for=FetchMonitor>creating</a> a
    {{FetchMonitor}} given <var>relevantRealm</var>.
 
-   <li><p>Set <var>requestMonitor</var>'s <a for=FetchMonitor>total</a> to <var>request</var>'s
-   <a for=request>body</a>'s <a for=body>length</a>, if <var>request</var>'s <a for=request>body</a>
-   is non-null and its <a for=body>length</a> is non-null; otherwise 0.
+   <li>
+    <p>If <var>request</var>'s <a for=request>body</a> is null, then:
+
+    <ol>
+     <li><p>Set <var>requestUploadComplete</var> to true.
+
+     <li><p><a for=/>Resolve</a> <var>requestMonitor</var>'s
+     <a for=FetchMonitor>finished promise</a> with undefined.
+    </ol>
+
+   <li><p>Otherwise, if <var>request</var>'s <a for=request>body</a>'s <a for=body>length</a> is
+   non-null, then set <var>requestMonitor</var>'s <a for=FetchMonitor>total</a> to
+   <var>request</var>'s <a for=request>body</a>'s <a for=body>length</a>.
 
    <li><p>Let <var>args</var> be « <var>requestMonitor</var> ».
 
@@ -9836,7 +9854,8 @@ method steps are:
   <p>Let <var>processRequestBodyChunkLength</var>, given a <var>bytesLength</var>, be these steps:
 
   <ol>
-   <li><p>If <var>requestMonitor</var> is null, then return.
+   <li><p>If <var>requestMonitor</var> is null, <var>requestUploadComplete</var> is true, or
+   <var>locallyAborted</var> is true, then return.
 
    <li><p>Increase <var>requestMonitor</var>'s <a for=FetchMonitor>loaded</a> by
    <var>bytesLength</var>.
@@ -9851,7 +9870,10 @@ method steps are:
   <p>Let <var>processRequestEndOfBody</var> be these steps:
 
   <ol>
-   <li><p>If <var>requestMonitor</var> is null, then return.
+   <li><p>If <var>requestMonitor</var> is null, <var>requestUploadComplete</var> is true, or
+   <var>locallyAborted</var> is true, then return.
+
+   <li><p>Set <var>requestUploadComplete</var> to true.
 
    <li><p><a>Fire an event</a> named <a event for=FetchMonitor><code>progress</code></a> at
    <var>requestMonitor</var>.
