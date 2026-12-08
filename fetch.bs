@@ -411,8 +411,8 @@ given <var>timingInfo</var> (a <a for=/>fetch timing info</a>), return a new
 </div>
 
 <div algorithm>
-<p>To <dfn>queue a fetch task</dfn>, given <var>algorithm</var> (an algorithm) and
-<var>taskDestination</var> (a <a for=/>global object</a> or a <a for=/>parallel queue</a>):
+<p>To <dfn>queue a fetch task</dfn>, given <var>taskDestination</var> (a <a for=/>global object</a>
+or a <a for=/>parallel queue</a>) and <var>algorithm</var> (an algorithm):
 
 <ol>
  <li><p>If <var>taskDestination</var> is a <a for=/>parallel queue</a>, then
@@ -1583,17 +1583,17 @@ or a <a for=/>global object</a>), <var>processBodyChunk</var> (an algorithm),
         </ol>
       </ol>
 
-     <li><p><a>Queue a fetch task</a> given <var>continueAlgorithm</var> and
-     <var>taskDestination</var>.
+     <li><p><a>Queue a fetch task</a> given <var>taskDestination</var> to run
+     <var>continueAlgorithm</var>.
     </ol>
 
    <dt><a for="read request">close steps</a>
-   <dd><ol><li><p><a>Queue a fetch task</a> given <var>processEndOfBody</var> and
-   <var>taskDestination</var>.</ol>
+   <dd><ol><li><p><a>Queue a fetch task</a> given <var>taskDestination</var> to run
+   <var>processEndOfBody</var>.</ol>
 
    <dt><a for="read request">error steps</a>, given <var>e</var>
-   <dd><ol><li><p><a>Queue a fetch task</a> to run <var>processBodyError</var> given <var>e</var>,
-   with <var>taskDestination</var>.</ol>
+   <dd><ol><li><p><a>Queue a fetch task</a> given <var>taskDestination</var> to run
+   <var>processBodyError</var> given <var>e</var>.</ol>
   </dl>
 
  <li><p><a for=ReadableStreamDefaultReader>Read a chunk</a> from <var>reader</var> given
@@ -1614,12 +1614,12 @@ with default null, run these steps. <var>processBody</var> must be an algorithm 
  <a>starting a new parallel queue</a>.
 
  <li><p>Let <var>successSteps</var> given <var>bytes</var> (a <a>byte sequence</a>) be to
- <a>queue a fetch task</a> to run <var>processBody</var> given <var>bytes</var>, with
- <var>taskDestination</var>.
+ <a>queue a fetch task</a> given <var>taskDestination</var> to run <var>processBody</var> given
+ <var>bytes</var>.
 
  <li><p>Let <var>errorSteps</var> given an optional <var>exception</var> (an <a for=/>exception</a>)
- be to <a>queue a fetch task</a> to run <var>processBodyError</var> given <var>exception</var>, with
- <var>taskDestination</var>.
+ be to <a>queue a fetch task</a> given <var>taskDestination</var> to run
+ <var>processBodyError</var> given <var>exception</var>.
 
  <li><p>Let <var>reader</var> be the result of <a for=ReadableStream>getting a reader</a> for
  <var>body</var>'s <a for=body>stream</a>. If that threw an exception, then run
@@ -5322,14 +5322,14 @@ the response. [[!HTTP-CACHING]]
      <a for="environment settings object">global object</a>.
     </ol>
 
-   <li><p><a>Queue a fetch task</a> to run <var>processResponseEndOfBodyTask</var> with
-   <var>fetchParams</var>'s <a for="fetch params">task destination</a>.
+   <li><p><a>Queue a fetch task</a> given <var>fetchParams</var>'s
+   <a for="fetch params">task destination</a> to run <var>processResponseEndOfBodyTask</var>.
   </ol>
 
  <li><p>If <var>fetchParams</var>'s <a for="fetch params">process response</a> is non-null, then
- <a>queue a fetch task</a> to run <var>fetchParams</var>'s
- <a for="fetch params">process response</a> given <var>response</var>, with <var>fetchParams</var>'s
- <a for="fetch params">task destination</a>.
+ <a>queue a fetch task</a> given <var>fetchParams</var>'s <a for="fetch params">task destination</a>
+ to run <var>fetchParams</var>'s <a for="fetch params">process response</a> given
+ <var>response</var>.
 
  <li><p>Let <var>internalResponse</var> be <var>response</var>, if <var>response</var> is a
  <a>network error</a>; otherwise <var>response</var>'s
@@ -5379,8 +5379,8 @@ the response. [[!HTTP-CACHING]]
    <a for="fetch params">process response consume body</a> given <var>response</var> and failure.
 
    <li><p>If <var>internalResponse</var>'s <a for=response>body</a> is null, then
-   <a>queue a fetch task</a> to run <var>processBody</var> given null, with <var>fetchParams</var>'s
-   <a for="fetch params">task destination</a>.
+   <a>queue a fetch task</a> given <var>fetchParams</var>'s
+   <a for="fetch params">task destination</a> to run <var>processBody</var> given null.
 
    <li><p>Otherwise, <a for=body>fully read</a> <var>internalResponse</var>'s
    <a for=response>body</a> given <var>processBody</var>, <var>processBodyError</var>, and
@@ -6746,8 +6746,9 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
 
          <li><p>If <var>status</var> is 103 and <var>fetchParams</var>'s
          <a for="fetch params">process early hints response</a> is non-null, then
-         <a>queue a fetch task</a> to run <var>fetchParams</var>'s
-         <a for="fetch params">process early hints response</a>, with <a for=/>response</a>.
+         <a>queue a fetch task</a> given <var>fetchParams</var>'s
+         <a for="fetch params">task destination</a> to run <var>fetchParams</var>'s
+         <a for="fetch params">process early hints response</a> given <a for=/>response</a>.
 
          <li><p><a for=iteration>Continue</a>.
         </ol>
@@ -6779,8 +6780,8 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
      <li><p>If <var>body</var> is null and <var>fetchParams</var>'s
      <a for="fetch params">process request end-of-body</a> is non-null, then
      <a>queue a fetch task</a> given <var>fetchParams</var>'s
-     <a for="fetch params">process request end-of-body</a> and <var>fetchParams</var>'s
-     <a for="fetch params">task destination</a>.
+     <a for="fetch params">task destination</a> to run <var>fetchParams</var>'s
+     <a for="fetch params">process request end-of-body</a>.
 
      <li>
       <p>Otherwise, if <var>body</var> is non-null:
