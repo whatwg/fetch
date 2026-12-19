@@ -6683,8 +6683,8 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
    <a for="fetch params">cross-origin isolated capability</a>.
 
    <li>
-    <p>Set <var>response</var> to the result of making an HTTP request over <var>connection</var>
-    using <var>request</var> with the following caveats:
+    <p>Make an HTTP request over <var>connection</var> using <var>request</var> with the following
+    caveats:
 
     <ul>
      <li><p>Follow the relevant requirements from HTTP. [[!HTTP]] [[!HTTP-CACHING]]
@@ -6708,66 +6708,7 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
        means <a for=request>body</a> is created from a {{ReadableStream}} object, which means
        <a for=request>body</a> cannot be recreated and that is why the buffer is needed.
       </div>
-
-     <li>
-      <p>While true:
-
-      <ol>
-       <li><p>Set <var>timingInfo</var>'s
-       <a for="fetch timing info">final network-response start time</a> to the
-       <a for=/>coarsened shared current time</a> given <var>fetchParams</var>'s
-       <a for="fetch params">cross-origin isolated capability</a>, immediately after the user
-       agent's HTTP parser receives the first byte of the response (e.g., frame header bytes for
-       HTTP/2 or response status line for HTTP/1.x).
-
-       <li><p>Wait until all the HTTP response headers are transmitted.
-
-       <li><p>Run the <a>WebDriver BiDi response started</a> steps with
-       <var>request</var> and <var>response</var>.
-
-       <li><p>Let <var>status</var> be the HTTP response's status code.
-
-       <li>
-        <p>If <var>status</var> is in the range 100 to 199, inclusive:
-        <!-- If there comes a time when there is another code besides 101 and 103 that needs special
-        processing we should generalize the "process early hints response" callback and invoke it
-        for each 1xx response and as such require callers like WebSockets to do the filtering and
-        processing we now perform here inline. -->
-
-        <ol>
-         <li><p>If <var>timingInfo</var>'s
-         <a for="fetch timing info">first interim network-response start time</a> is 0, then set
-         <var>timingInfo</var>'s
-         <a for="fetch timing info">first interim network-response start time</a> to
-         <var>timingInfo</var>'s <a for="fetch timing info">final network-response start time</a>.
-
-         <li><p>If <var>request</var>'s <a for=request>mode</a> is "<code>websocket</code>" and
-         <var>status</var> is 101, then <a for=iteration>break</a>.
-
-         <li><p>Let <var>interimResponse</var> be a new <a for=/>response</a> whose
-         <a for=response>status</a> is <var>status</var>, <a for=response>header list</a> is the
-         HTTP response's headers, and <a for=response>URL list</a> is a <a for=list>clone</a> of
-         <var>request</var>'s <a for=request>URL list</a>.
-
-         <li><p>If <var>status</var> is 103 and <var>fetchParams</var>'s
-         <a for="fetch params">process early hints response</a> is non-null, then
-         <a>queue a fetch task</a> given <var>fetchParams</var>'s
-         <a for="fetch params">task destination</a> to run <var>fetchParams</var>'s
-         <a for="fetch params">process early hints response</a> given <var>interimResponse</var>.
-
-         <li><p><a for=iteration>Continue</a>.
-        </ol>
-
-        <p class=note>These kind of HTTP responses are eventually followed by a "final" HTTP
-        response.
-
-       <li><p><a for=iteration>Break</a>.
-      </ol>
     </ul>
-
-    <p class=note>The exact layering between Fetch and HTTP still needs to be sorted through and
-    therefore <var>response</var> represents both a <a for=/>response</a> and
-    an HTTP response here.
 
     <p>If the HTTP request results in a TLS client certificate dialog, then:
 
@@ -6842,6 +6783,61 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
       </ol>
     </ol>
     <!-- In implementations to date this always happens before a response is processed. -->
+
+   <li>
+    <p>While <var>response</var> is null:
+
+    <ol>
+     <li><p>Set <var>timingInfo</var>'s
+     <a for="fetch timing info">final network-response start time</a> to the
+     <a for=/>coarsened shared current time</a> given <var>fetchParams</var>'s
+     <a for="fetch params">cross-origin isolated capability</a>, immediately after the user agent's
+     HTTP parser receives the first byte of the HTTP response (e.g., frame header bytes for HTTP/2
+     or response status line for HTTP/1.x).
+
+     <li><p>Wait until all the HTTP response headers are transmitted.
+
+     <li><p>Let <var>receivedResponse</var> be a new <a for=/>response</a> whose
+     <a for=response>status</a> is the HTTP response's status code,
+     <a for=response>status message</a> is the HTTP response's reason phrase,
+     <a for=response>header list</a> is the HTTP response's headers, and
+     <a for=response>URL list</a> is a <a for=list>clone</a> of <var>request</var>'s
+     <a for=request>URL list</a>.
+
+     <li>
+      <p>If <var>receivedResponse</var>'s <a for=response>status</a> is in the range 100 to 199,
+      inclusive:
+      <!-- If there comes a time when there is another code besides 101 and 103 that needs special
+      processing we should generalize the "process early hints response" callback and invoke it for
+      each 1xx response and as such require callers like WebSockets to do the filtering and
+      processing we now perform here inline. -->
+
+      <ol>
+       <li><p>If <var>timingInfo</var>'s
+       <a for="fetch timing info">first interim network-response start time</a> is 0, then set
+       <var>timingInfo</var>'s
+       <a for="fetch timing info">first interim network-response start time</a> to
+       <var>timingInfo</var>'s <a for="fetch timing info">final network-response start time</a>.
+
+       <li><p>If <var>request</var>'s <a for=request>mode</a> is "<code>websocket</code>" and
+       <var>receivedResponse</var>'s <a for=response>status</a> is 101, then set <var>response</var>
+       to <var>receivedResponse</var>.
+
+       <li><p>Otherwise, if <var>receivedResponse</var>'s <a for=response>status</a> is 103 and
+       <var>fetchParams</var>'s <a for="fetch params">process early hints response</a> is
+       non-null, then <a>queue a fetch task</a> given <var>fetchParams</var>'s
+       <a for="fetch params">task destination</a> to run <var>fetchParams</var>'s
+       <a for="fetch params">process early hints response</a> given <var>receivedResponse</var>.
+      </ol>
+
+      <p class=note>These kind of HTTP responses are eventually followed by a "final" HTTP
+      response.
+
+     <li><p>Otherwise, set <var>response</var> to <var>receivedResponse</var>.
+    </ol>
+
+   <li><p>Run the <a>WebDriver BiDi response started</a> steps with <var>request</var> and
+   <var>response</var>.
   </ol>
 
  <li>
@@ -6923,7 +6919,7 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
 
       <ol>
        <li>
-        <p>If one or more bytes have been transmitted from <var>response</var>'s message body, then:
+        <p>If one or more bytes have been transmitted from the HTTP response's message body, then:
 
         <ol>
          <li><p>Let <var>bytes</var> be the transmitted bytes.
@@ -6971,7 +6967,7 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
          the user agent to [=fetch/suspend=] the ongoing fetch.
         </ol>
 
-       <li><p>Otherwise, if the bytes transmission for <var>response</var>'s message body is done
+       <li><p>Otherwise, if the bytes transmission for the HTTP response's message body is done
        normally and <var>stream</var> is <a for=ReadableStream>readable</a>, then
        <a for=ReadableStream>close</a> <var>stream</var>, and abort these in-parallel steps.
       </ol>
