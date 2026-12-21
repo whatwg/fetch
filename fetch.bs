@@ -6661,6 +6661,26 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
   </dl>
 
  <li>
+  <p>Let <var>cancelHTTPRequest</var> be these steps:
+
+  <ol>
+   <li><p>If the HTTP request has not been made or has failed, then return.
+
+   <li>
+    <p>If <var>connection</var> uses HTTP/1.x, then the user agent should close
+    <var>connection</var> unless it would be bad for performance to do so.
+
+    <p class=note>For instance, the user agent could keep the connection open if it knows there's
+    only a few bytes of transfer remaining on a reusable connection. In this case it could be worse
+    to close the connection and go through the handshake process again for the next fetch.
+
+   <li><p>If <var>connection</var> uses HTTP/2, then transmit an <code>RST_STREAM</code> frame.
+
+   <li><p>If <var>connection</var> uses HTTP/3, then cancel the HTTP request with
+   <code>H3_REQUEST_CANCELLED</code>. [[!HTTP3]]
+  </ol>
+
+ <li>
   <p>Run these steps, but <a>abort when</a> <var>fetchParams</var> is
   <a for="fetch params">canceled</a>:
 
@@ -6718,6 +6738,9 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
 
      <li><p>Otherwise, return a <a>network error</a>.
     </ol>
+
+    <p>If the HTTP request fails, then <a for="fetch controller">terminate</a>
+    <var>fetchParams</var>'s <a for="fetch params">controller</a>.
 
     <p>To transmit <var>request</var>'s <a for=request>body</a> <var>body</var>:
 
@@ -6842,7 +6865,7 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
   <p><a>If aborted</a>, then:
 
   <ol>
-   <li><p>If <var>connection</var> uses HTTP/2, then transmit an <code>RST_STREAM</code> frame.
+   <li><p>Run <var>cancelHTTPRequest</var>.
 
    <li><p>Return the <a for=/>appropriate network error</a> for <var>fetchParams</var>.
   </ol>
@@ -6994,15 +7017,7 @@ with default false, and <var>isNewConnectionFetch</var> (a boolean) with default
      <li><p>Otherwise, if <var>stream</var> is <a for=ReadableStream>readable</a>,
      <a for=ReadableStream>error</a> <var>stream</var> with a {{TypeError}}.
 
-     <li><p>If <var>connection</var> uses HTTP/2, then transmit an <code>RST_STREAM</code> frame.
-
-     <li>
-      <p>Otherwise, the user agent should close <var>connection</var> unless it would be bad for
-      performance to do so.
-
-      <p class=note>For instance, the user agent could keep the connection open if it knows there's
-      only a few bytes of transfer remaining on a reusable connection. In this case it could be
-      worse to close the connection and go through the handshake process again for the next fetch.
+     <li><p>Run <var>cancelHTTPRequest</var>.
     </ol>
   </ol>
 
